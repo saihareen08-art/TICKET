@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Ticket Booking - Confirmation</title>
+	<link rel="stylesheet" href="/style.css">
+	<style>
+		.confirmation-container {
+			max-width: 700px;
+			margin: 40px auto;
+			text-align: center;
+		}
+
+		.ticket-card {
+			background: var(--card-bg, #ffffff);
+			border-radius: 20px;
+			overflow: hidden;
+			box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+			border: 1px solid var(--border-color);
+			margin-top: 30px;
+		}
+
+		.dark-mode .ticket-card {
+			background: #1e293b;
+			box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+		}
+
+		.ticket-header {
+			background: linear-gradient(135deg, #1e3a8a, #2563eb);
+			color: white;
+			padding: 30px;
+		}
+
+		.ticket-body {
+			padding: 40px;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+		}
+
+		.qr-code-wrapper {
+			padding: 20px;
+			background: white;
+			border-radius: 15px;
+			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+			margin-bottom: 30px;
+			border: 2px solid #e2e8f0;
+		}
+
+		.qr-code-wrapper img {
+			display: block;
+			width: 250px;
+			height: 250px;
+		}
+
+		.ticket-details {
+			width: 100%;
+			text-align: left;
+			background: rgba(37, 99, 235, 0.05);
+			border-radius: 12px;
+			padding: 20px;
+			margin-bottom: 25px;
+		}
+
+		.detail-item {
+			display: flex;
+			justify-content: space-between;
+			margin-bottom: 12px;
+			border-bottom: 1px dashed var(--border-color);
+			padding-bottom: 8px;
+		}
+
+		.detail-label {
+			font-weight: bold;
+			color: #64748b;
+		}
+
+		.detail-value {
+			color: var(--text-color);
+			font-weight: 600;
+		}
+
+		.success-icon {
+			font-size: 50px;
+			color: #10b981;
+			margin-bottom: 15px;
+		}
+
+		@media print {
+			.nav, .btn, .theme-toggle {
+				display: none !important;
+			}
+			.container {
+				box-shadow: none;
+				width: 100%;
+				margin: 0;
+				padding: 0;
+			}
+			.ticket-card {
+				box-shadow: none;
+				border: 1px solid #ccc;
+			}
+		}
+	</style>
+</head>
+
+<body class="student-page">
+	<div class="container">
+		<div class="nav">
+			<a href="/student/dashboard">🏠 Back to Dashboard</a>
+			<button onclick="window.print()" class="btn" style="margin-left: auto;">🖨️ Print Ticket</button>
+		</div>
+
+		<!-- Success message popup -->
+		<script th:inline="javascript">
+			/*<![CDATA[*/
+			var msg = /*[[${msg}]]*/ null;
+			if (msg) {
+				alert(msg);
+			}
+			/*]]>*/
+		</script>
+
+		<div class="confirmation-container">
+			<div class="success-icon">✅</div>
+			<h2 th:text="'Ticket Confirmed for ' + ${event.title}"></h2>
+			<p>An email confirmation with your QR code has been sent to your registered email address.</p>
+
+			<div class="ticket-card">
+				<div class="ticket-header">
+					<h3 style="margin:0; text-transform: uppercase; letter-spacing: 2px;">Entry Ticket</h3>
+					<p style="margin:5px 0 0; opacity: 0.8;" th:text="${event.title}"></p>
+				</div>
+
+				<div class="ticket-body">
+					<div class="qr-code-wrapper">
+						<!-- Display generated QR Code -->
+						<img th:src="'data:image/png;base64,' + ${qrCode}" alt="Ticket QR Code">
+					</div>
+
+					<div class="ticket-details">
+						<div class="detail-item">
+							<span class="detail-label">Ticket ID:</span>
+							<span class="detail-value" th:text="'TKT-' + ${joinId}"></span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Student Name:</span>
+							<span class="detail-value" th:text="${student.name}"></span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Event Date:</span>
+							<span class="detail-value" th:text="${event.date}"></span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Event Time:</span>
+							<span class="detail-value" th:text="${event.time}"></span>
+						</div>
+						<div class="detail-item">
+							<span class="detail-label">Venue:</span>
+							<span class="detail-value" th:text="${event.locationAddress ?: 'Check Dashboard'}"></span>
+						</div>
+					</div>
+
+					<p style="font-size: 0.9rem; color: #64748b; font-style: italic;">
+						Please present this QR code at the entrance for verification.
+					</p>
+				</div>
+			</div>
+
+			<div style="margin-top: 30px;">
+				<a href="/student/dashboard" class="btn btn-primary">Done</a>
+			</div>
+		</div>
+	</div>
+
+	<button class="theme-toggle" onclick="document.body.classList.toggle('dark-mode');">🌓 Toggle Dark Mode</button>
+</body>
+
+</html>
